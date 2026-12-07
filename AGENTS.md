@@ -22,17 +22,24 @@ wrong or the spec needs the same PR.
 
 ## How to verify a change
 
-There is nothing to execute, so verification is structural. Before opening the PR:
+From the repository root, run before opening the PR:
 
-1. **Frontmatter validates against `docs/SPEC.md`** — every required field present, `origin` and
-   `date_established` real, `supersedes` pointing at something that exists.
+```sh
+python -m unittest
+python scripts/check_rules.py frontmatter examples templates
+python scripts/check_rules.py mirror
+```
+
+For an index and rules directory you maintain, also run `python scripts/check_rules.py pointers CLAUDE.md rules/` (substitute the actual paths). It must report a non-zero pointer count and the same number resolved. These commands work in PowerShell as well.
+
+The frontmatter check requires all seven fields and validates `type`, `status` and `audience`. Then review the remaining structural checks:
+
+1. **Frontmatter details.** Confirm `origin` and `date_established` are real, and `supersedes` points at something that exists.
 2. **One rule, one file.** If your change adds a second rule to an existing file, split it.
-3. **No duplicate homes.** A rule lives in exactly one place; everything else points at it. Grep
-   for the rule's trigger phrase before adding it — a copy that drifts is the failure mode this
-   whole repo exists to prevent.
+3. **No duplicate homes.** A rule lives in exactly one place; everything else points at it. Grep for the rule's trigger phrase before adding it — a copy that drifts is the failure mode this whole repo exists to prevent.
 4. **Links resolve.** Both directions, if the rule claims a relationship.
 
-State in the PR which of those four you checked. "Prose, nothing to run" is not a verification.
+State in the PR which structural checks you made. Passing tests and saying which structural checks you made is the verification.
 
 ## Conventions
 

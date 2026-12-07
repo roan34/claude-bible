@@ -18,7 +18,7 @@ A rulebook system for Claude Code and other AI agents: every rule is one small f
 ## For AI agents
 
 ### Preconditions
-- No runtime, package or account is needed. This repo is a spec plus templates (Markdown only). `AGENTS.md` in the repo says: there is nothing to execute, and `docs/SPEC.md` is the normative contract.
+- No runtime or external package is needed to adopt the templates; Python 3 is required only to run this repo's standard-library checks. `docs/SPEC.md` is the normative contract.
 - Ask the human: where their rules live now (CLAUDE.md, AGENTS.md, a notes folder), and where the new rules folder should go.
 
 ### Install
@@ -35,10 +35,16 @@ Then read `docs/SPEC.md` (frontmatter schema, precedence, routing tree) before w
 - Add one trigger, essence and pointer line per rule to the human's CLAUDE.md or AGENTS.md. Rules the human states are written down with their `origin`; ask the human which rules to migrate first.
 
 ### Verify
-There is no command to run. Check structurally, and report which you checked:
-1. Every rule's frontmatter has all required fields from `docs/SPEC.md` (`title`, `type`, `date_established`, `status`, `origin`, `authored_by`, `audience`; `supersedes` is optional).
-2. One rule per file, and no rule lives in two places (grep its trigger phrase).
-3. Every pointer in CLAUDE.md or AGENTS.md resolves to an existing file. The index line format in `docs/SPEC.md` ends with ``Canon: `<rule-file-name>` ``, so list them with `grep -o 'Canon: `[^`]*`' CLAUDE.md` (PowerShell: `Select-String -Pattern 'Canon: `[^`]*`' CLAUDE.md`) and confirm each named file exists in the rules folder. If that command prints nothing, you have NOT verified anything: either no pointer lines were added yet, or they use another format (then check that format's paths the same way). Report the number of pointers and the number that resolved; they must be equal and not zero.
+From the repository root, run:
+```sh
+python -m unittest
+python scripts/check_rules.py frontmatter examples templates
+python scripts/check_rules.py pointers CLAUDE.md rules/
+python scripts/check_rules.py mirror
+```
+The pointer command works in PowerShell too. Use the index file and rules directory you actually maintain; it prints `N pointers, M resolved` and fails if there are no pointers or any pointer is dead. Files without a frontmatter block are counted as skipped. `supersedes` is optional.
+
+The checker validates required fields and the allowed `type`, `status` and `audience` values. Also review one rule per file, duplicate homes and links structurally; the checker does not replace those checks.
 
 ### Uninstall / rollback
 Delete the copied rules folder and remove the pointer lines you added. Restore CLAUDE.md from the backup taken before you edited it.
